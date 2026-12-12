@@ -6,7 +6,11 @@ binary indicator in the verification contract.
 
 The checker starts at the exact initial state and integrates the
 collision-free Newtonian orbit in regularized Jacobi coordinates. A
-Levi-Civita chart regularizes the closest pair. In a chart, write
+Levi-Civita chart regularizes the selected pair. The chart switches
+only when another pair's estimated squared separation is less than
+324/625 of the current pair's and smaller than the third pair's.
+Any nonsingular choice works because every tube checks all three
+separations. In a chart, write
 r=q_j-q_i=(x^2-y^2,2xy), rho=x^2+y^2, let R be the remaining body's
 position relative to the pair barycenter, and use the associated canonical
 momenta. The regularized Hamiltonian is
@@ -30,18 +34,28 @@ At a late state the code verifies a permanent-escape guard with exact
 intervals. For the near guard let b be the heavier pair separation, d
 the lighter body's distance to the pair barycenter, e=|r'|^2/2-9/b,
 and L=r cross r'. Require d>=6, d'>=14/5, e<=-7 and |L|>=1/4.
-Bootstrap b<=3/2 and d'>=3/2. The exterior relative acceleration has
-norm at most 12/(d-b)^2. Integrating the radial inequality gives
-d'^2 >= (14/5)^2-24/(9/2) > (3/2)^2. The tidal acceleration on the
-relative vector r is at most 6b/(9/2+(3/2)s)^3, with s the elapsed
-physical time. It follows that the binary energy gains less than 1,
-while angular-momentum magnitude loses at most 2/9. Hence e<-6,
-b<3/2 and |L|>0. Because e<0 implies b>L^2/18, the binary avoids
-collision, and the same bounds keep the third mass away forever.
-The code also accepts a far guard (d>=20, d'>=2, e<=-6 and |L|>=1/20);
-bootstrapping b<=2 and d'>=1 gives radial speed loss at most 12/18,
-energy gain at most 1/18 and angular-momentum loss at most 1/27.
-In either case all separations stay positive and d grows without bound.
+The far guard requires d>=20, d'>=2, e<=-6 and |L|>=1/20.
+
+Until a first exit assume e<0, b<=B and d'>=c. Set (B,c,A) equal to
+(3/2,3/2,9/2) for the near guard and (2,1,18) for the far guard.
+Each guard implies the initial strict bounds, using e>=-9/b to
+bound b. After elapsed physical time u, d-B>=A+cu. The relative
+acceleration of the light mass and the pair barycenter has norm at most
+12/(d-B)^2, so d''>=-12/(d-B)^2. In the near case multiply by 2d'
+and integrate to get d'^2 >= (14/5)^2-24/(9/2) > (3/2)^2.
+In the far case direct integration gives d'>=2-12/18>1.
+
+Along the binary segment the derivative of the inverse-square field
+has norm at most 2/(A+cu)^3. Thus the tidal acceleration on r is at
+most 6b/(A+cu)^3. Since e<0 gives b|r'| < sqrt(18B), integrating
+the work and torque bounds gives |change in e| <= 3 sqrt(18B)/(c A^2)
+and |change in L| <= 3B^2/(c A^2). The energy gain is below 1 or at most
+1/18, respectively. Hence e<-6 or e<=-107/18, forcing b<B.
+The angular momentum loss is at most 2/9 or 1/27, leaving |L|>=1/36
+or |L|>=7/540. Since b>L^2/18, the binary stays uniformly separated.
+Both exterior distances grow at least as A+cu. These strict bounds
+prevent a first exit, and bounded accelerations allow continuation
+through every finite time.
 
 The transport uses a 420-bit dyadic grid and the derivatives for the
 Taylor remainder use a separate 85-bit dyadic grid. The step tube is
